@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0c">
+  <title>APEX · L60 声浪模拟器</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="park" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7.5h3a3 3 0 0 1 0 6h-3"/></symbol>
+    <symbol id="drive" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M3 10q9-3 18 0M4 13q7 0 7 8m2 0q0-8 7-8"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q5.5 6 0 12"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9M7 5a9 9 0 1 0 10 0"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="gps" viewBox="0 0 24 24"><path d="M3 10l18-7-7 18-3-8z"/></symbol>
+    <symbol id="pedal" viewBox="0 0 24 24"><g transform="rotate(18 12 12)"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6v8m4-8v8m-4 4h4"/></g></symbol>
+  </svg>
+  <div class="console">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 54 28" aria-hidden="true"><path d="M0 27 15 1h8L8 27zm13 0L28 1h8L21 27zm13 0L41 1h12L38 27z"/></svg>
+        <strong>APEX</strong><span>声浪模拟器</span>
+      </div>
+      <nav aria-label="模拟模式">
+        <button id="parkMode" aria-pressed="true"><svg><use href="#park"/></svg>驻车</button>
+        <button id="driveMode" aria-pressed="false"><svg><use href="#drive"/></svg>驾驶</button>
+      </nav>
+      <div class="volume">
+        <button id="mute" aria-label="静音" aria-pressed="false"><svg><use href="#sound"/></svg></button>
+        <input type="range" id="volume" min="0" max="100" value="25" aria-label="音量">
+        <output id="volumeValue" for="volume">25%</output>
+      </div>
+    </header>
+    <main>
+      <section class="engines" aria-label="引擎选择">
+        <h2>选择引擎 <span>/ ENGINE</span></h2>
+        <button data-id="v8" aria-pressed="true">
+          <span><b>V8</b><small>美式低吼</small></span>
+          <svg class="wave" viewBox="0 0 100 50" aria-hidden="true"></svg>
+        </button>
+        <button data-id="v12" aria-pressed="false">
+          <span><b>V12</b><small>意式高转</small></span>
+          <svg class="wave" viewBox="0 0 100 50" aria-hidden="true"></svg>
+        </button>
+        <button data-id="i6" aria-pressed="false">
+          <span><b>I6</b><small>德系直六</small></span>
+          <svg class="wave" viewBox="0 0 100 50" aria-hidden="true"></svg>
+        </button>
+      </section>
+      <section class="dial" aria-label="模拟仪表">
+        <svg class="face" viewBox="0 0 500 500" aria-hidden="true">
+          <g id="scale"></g>
+          <g id="needle">
+            <path d="M244 85 248.5 20h3L256 85l-6 12z" fill="#ff392e"/>
+            <path d="M249 22h2l1.5 60-2.5 6z" fill="#ffb29b"/>
+          </g>
+        </svg>
+        <div class="meter">
+          <div id="status"><i></i><span>已熄火</span></div>
+          <div id="rpm">0</div>
+          <div class="unit">RPM</div>
+          <div id="gear">N</div>
+          <div class="gearTitle">模拟挡位</div>
+        </div>
+      </section>
+      <section class="actions" aria-label="引擎控制">
+        <div class="bezel">
+          <button id="ignition" aria-pressed="false">
+            <svg><use href="#power"/></svg>
+            <b>点火</b><span>ENGINE START</span>
+          </button>
+        </div>
+        <button id="demo" aria-pressed="false"><svg><use href="#play"/></svg><span>加速试听</span></button>
+        <div id="auto" hidden><svg><use href="#gps"/></svg>自动跟速</div>
+      </section>
+    </main>
+    <div class="controls">
+      <button id="throttle" aria-label="按住轰油门" aria-pressed="false">
+        <i></i><svg><use href="#pedal"/></svg><b>按住轰油门</b><kbd>空格</kbd><i></i>
+      </button>
+      <div id="location" hidden><svg><use href="#gps"/></svg><span></span></div>
+    </div>
+    <footer>
+      <span class="model">L60 <em>/</em> SOUND LAB</span>
+      <span id="hint" role="status">请先点火，再按住油门或选择加速试听</span>
+      <span class="safety">模拟声浪 · 请勿在行驶中操作</span>
+    </footer>
+  </div>
+</body>
+</html>
